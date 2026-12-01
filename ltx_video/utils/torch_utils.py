@@ -14,6 +14,21 @@ def append_dims(x: torch.Tensor, target_dims: int) -> torch.Tensor:
     return x[(...,) + (None,) * dims_to_append]
 
 
+def count_parameters(model: nn.Module, trainable_only: bool = False) -> int:
+    """Count the number of parameters in a PyTorch model.
+
+    Args:
+        model: The PyTorch model.
+        trainable_only: If True, only count parameters that require gradients.
+
+    Returns:
+        Total number of parameters (or trainable parameters) in the model.
+    """
+    if trainable_only:
+        return sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return sum(p.numel() for p in model.parameters())
+
+
 class Identity(nn.Module):
     """A placeholder identity operator that is argument-insensitive."""
 
