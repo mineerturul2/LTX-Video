@@ -341,6 +341,14 @@ class InferenceConfig:
         },
     )
 
+    # Output file name
+    output_filename: Optional[str] = field(
+        default=None,
+        metadata={
+            "help": "Custom output filename (without extension). Overrides the auto-generated name."
+        },
+    )
+
     # Conditioning
     image_cond_noise_scale: float = field(
         default=0.15,
@@ -585,8 +593,11 @@ def infer(config: InferenceConfig):
         video_np = (video_np * 255).astype(np.uint8)
         fps = config.frame_rate
         height, width = video_np.shape[1:3]
-        # In case a single image is generated
-        if video_np.shape[0] == 1:
+        # Use custom output filename if provided, otherwise auto-generate
+        if config.output_filename:
+            ext = ".png" if video_np.shape[0] == 1 else ".mp4"
+            output_filename = output_dir / f"{config.output_filename}{ext}"
+        elif video_np.shape[0] == 1:
             output_filename = get_unique_filename(
                 f"image_output_{i}",
                 ".png",
@@ -595,7 +606,6 @@ def infer(config: InferenceConfig):
                 resolution=(height, width, config.num_frames),
                 dir=output_dir,
             )
-            imageio.imwrite(output_filename, video_np[0])
         else:
             output_filename = get_unique_filename(
                 f"video_output_{i}",
@@ -606,6 +616,9 @@ def infer(config: InferenceConfig):
                 dir=output_dir,
             )
 
+        if video_np.shape[0] == 1:
+            imageio.imwrite(output_filename, video_np[0])
+        else:
             # Write video
             with imageio.get_writer(output_filename, fps=fps) as video:
                 for frame in video_np:
