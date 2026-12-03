@@ -35,6 +35,7 @@ from ltx_video.pipelines.pipeline_ltx_video import (
 )
 from ltx_video.schedulers.rf import RectifiedFlowScheduler
 from ltx_video.utils.skip_layer_strategy import SkipLayerStrategy
+from ltx_video.utils.torch_utils import str_to_dtype
 from ltx_video.models.autoencoders.latent_upsampler import LatentUpsampler
 import ltx_video.pipelines.crf_compressor as crf_compressor
 
@@ -246,10 +247,11 @@ def create_ltx_video_pipeline(
         prompt_enhancer_llm_model = None
         prompt_enhancer_llm_tokenizer = None
 
-    vae = vae.to(torch.bfloat16)
-    if precision == "bfloat16" and transformer.dtype != torch.bfloat16:
-        transformer = transformer.to(torch.bfloat16)
-    text_encoder = text_encoder.to(torch.bfloat16)
+    target_dtype = str_to_dtype(precision, default=torch.bfloat16)
+    vae = vae.to(target_dtype)
+    if transformer.dtype != target_dtype:
+        transformer = transformer.to(target_dtype)
+    text_encoder = text_encoder.to(target_dtype)
 
     # Use submodels for the pipeline
     submodel_dict = {
