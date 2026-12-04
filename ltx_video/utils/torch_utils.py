@@ -1,3 +1,4 @@
+import random
 from typing import Optional
 
 import torch
@@ -73,6 +74,21 @@ def count_parameters(model: nn.Module, trainable_only: bool = False) -> int:
     if trainable_only:
         return sum(p.numel() for p in model.parameters() if p.requires_grad)
     return sum(p.numel() for p in model.parameters())
+
+
+def generate_seed(high: Optional[int] = None) -> int:
+    """Generate a random seed suitable for PyTorch reproducibility.
+
+    Args:
+        high: Upper bound (exclusive) for the seed.  Defaults to ``2**31 - 1``,
+            the maximum value accepted by ``torch.manual_seed``.
+
+    Returns:
+        A random integer in ``[0, high)``.
+    """
+    if high is None:
+        high = 2**31 - 1
+    return random.randint(0, high - 1)
 
 
 class Identity(nn.Module):
